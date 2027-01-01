@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class CameraFollow : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    
     [Header("target following")]
     [SerializeField]
     private Transform target;
@@ -11,7 +11,8 @@ public class CameraFollow : MonoBehaviour
     [Range(0.1f, 20f)]
     [SerializeField]
     private float smoothSpeed = 5f;
-    private Vector3 offset;
+    [SerializeField]
+    private Vector3 offset = new Vector3 (0,4.5f,-7);
     void Start()
     {
         if (target == null)
@@ -20,11 +21,12 @@ public class CameraFollow : MonoBehaviour
             enabled = false;
             return;
         }
-        offset = transform.position - target.position;
+        Vector3 desiredPosition = target.position + offset;
+        transform.position = desiredPosition;
 
     }
 
-    // Update is called once per frame
+   
     void LateUpdate()
     {
         Vector3 desiredPosition = target.position + offset;

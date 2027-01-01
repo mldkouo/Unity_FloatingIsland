@@ -3,27 +3,38 @@ using UnityEngine.InputSystem;
 
 public class PlayerController : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [Header("移动参数")]
+
     [Range(0f, 10f)]
     [SerializeField]
     private float speed = 5f;
 
-    [Range(1f,2f)]
+    [Range(1f, 2f)]
     [SerializeField]
     private float sprintMultiplier = 1f;
-    void Start()
+
+    private Rigidbody rb;
+
+    private Vector3 horizontalVelocity;
+
+    void Awake()
     {
-        Debug.Log("game start");
+        rb = GetComponent<Rigidbody>();
+        if (rb == null)
+        {
+            Debug.LogError($"脚本PlayerController未能获得刚体组件，请检查脚本挂载的对象。");
+            enabled = false;
+            return;
+        }
     }
 
-    // Update is called once per frame
     void Update()
     {
+        Vector3 direction = Vector3.zero;
+        float currentSpeed;
+        horizontalVelocity = direction;
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null)
             return;
-        Vector3 direction = Vector3.zero;
 
         if (keyboard.wKey.isPressed)
             direction += Vector3.forward;
@@ -34,12 +45,17 @@ public class PlayerController : MonoBehaviour
         if (keyboard.dKey.isPressed)
             direction += Vector3.right;
 
-        float currentSpeed = speed;
+        currentSpeed = speed;
+
         if (keyboard.leftShiftKey.isPressed)
-            currentSpeed*=sprintMultiplier;
-
+            currentSpeed *= sprintMultiplier;
         direction = direction.normalized;
-        transform.position += direction * currentSpeed * Time.deltaTime;
-
+        horizontalVelocity = direction * currentSpeed;
+    }
+    void FixedUpdate()
+    {
+        Vector3 newVelocity;
+        newVelocity = new Vector3(0, rb.linearVelocity.y, 0) + horizontalVelocity;
+        rb.linearVelocity = newVelocity;
     }
 }
